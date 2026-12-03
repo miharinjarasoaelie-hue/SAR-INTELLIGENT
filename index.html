@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101820">
+  <title>SAR Intelligent</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #101820;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #00d69a;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #9baab5;
+      margin-bottom: 25px;
+    }
+
+    .panel {
+      background: #1c2935;
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin: 13px 0 7px;
+      color: #cbd5df;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px;
+      border-radius: 8px;
+      border: 1px solid #405263;
+      background: #101820;
+      color: white;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 20px;
+      border: none;
+      border-radius: 8px;
+      background: #00c990;
+      color: #101820;
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .result {
+      line-height: 1.9;
+    }
+
+    .classification {
+      color: #00d69a;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .hidden { display: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 5px;
+      border-bottom: 1px solid #405263;
+      text-align: center;
+    }
+
+    th { color: #00d69a; }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>SAR INTELLIGENT</h1>
+  <div class="subtitle">FOREX FLUCTUATION ANALYZER</div>
+
+  <div class="panel">
+    <h3>PARAMÈTRES DE CALCUL</h3>
+
+    <label>Paire Forex</label>
+    <input id="pair" list="pairs"
+      placeholder="Ex : USDJPY">
+
+    <datalist id="pairs">
+      <option value="USDJPY">
+      <option value="EURJPY">
+      <option value="GBPJPY">
+      <option value="CHFJPY">
+      <option value="CADJPY">
+      <option value="AUDJPY">
+      <option value="NZDJPY">
+    </datalist>
+
+    <label>Prix d'ouverture</label>
+    <input id="opening" type="number"
+      step="any" placeholder="Ex : 150.250">
+
+    <label>Prix de clôture</label>
+    <input id="closing" type="number"
+      step="any" placeholder="Ex : 150.650">
+
+    <label>Timeframe</label>
+    <select id="timeframe">
+      <option value="Mn">MN</option>
+      <option value="W">W</option>
+      <option value="D">D</option>
+      <option value="H4">H4</option>
+      <option value="H1">H1</option>
+      <option value="M30">M30</option>
+      <option value="M15">M15</option>
+      <option value="M5">M5</option>
+      <option value="M1">M1</option>
+    </select>
+
+    <button id="calculate">CALCULER</button>
+  </div>
+
+  <div id="error" class="panel hidden"></div>
+
+  <div id="result" class="panel hidden">
+    <h3>RÉSULTAT DE L'ANALYSE</h3>
+    <div class="result" id="resultContent"></div>
+  </div>
+
+  <div class="panel">
+    <h3>CLASSEMENT DES DEVISES</h3>
+    <div id="ranking">Aucun résultat disponible.</div>
+  </div>
+
+</div>
+
+<script type="module" src="./app.js"></script>
+
+</body>
+</html>
