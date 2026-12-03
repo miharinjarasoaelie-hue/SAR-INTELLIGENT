@@ -1,11 +1,12 @@
 
 import { calculatePair, sortResults } from "./calculator.js";
 
-const results = [];
+let results = [];
+let selectedTimeframe = null;
 
 const $ = (id) => document.getElementById(id);
 
-// Préparer le bouton d'export PDF
+// Bouton d'exportation PDF
 function createPrintButton() {
   if (document.getElementById("printPDF")) return;
 
@@ -15,23 +16,73 @@ function createPrintButton() {
   button.type = "button";
 
   button.style.padding = "12px 18px";
-  button.style.margin = "12px 0";
+  button.style.margin = "12px 5px";
   button.style.border = "none";
   button.style.borderRadius = "8px";
   button.style.background = "#16a34a";
   button.style.color = "white";
   button.style.fontWeight = "bold";
-  button.style.cursor = "pointer";
 
-  const ranking = $("ranking");
-  ranking.parentElement.insertBefore(button, ranking);
+  $("ranking").parentElement.insertBefore(button, $("ranking"));
 
   button.addEventListener("click", () => {
+    if (results.length === 0) {
+      alert("Aucun résultat à exporter.");
+      return;
+    }
     window.print();
   });
 }
 
-// Style spécial pour l'impression PDF
+// Bouton d'effacement complet
+function createClearButton() {
+  if (document.getElementById("clearTable")) return;
+
+  const button = document.createElement("button");
+  button.id = "clearTable";
+  button.textContent = "Effacer le tableau";
+  button.type = "button";
+
+  button.style.padding = "12px 18px";
+  button.style.margin = "12px 5px";
+  button.style.border = "none";
+  button.style.borderRadius = "8px";
+  button.style.background = "#dc2626";
+  button.style.color = "white";
+  button.style.fontWeight = "bold";
+
+  $("ranking").parentElement.insertBefore(button, $("ranking"));
+
+  button.addEventListener("click", () => {
+    if (results.length === 0) {
+      alert("Le tableau est déjà vide.");
+      return;
+    }
+
+    if (!confirm("Effacer tous les résultats et recommencer ?")) {
+      return;
+    }
+
+    results = [];
+    selectedTimeframe = null;
+
+    $("ranking").innerHTML = "";
+    $("resultContent").innerHTML = "";
+
+    $("result").classList.add("hidden");
+    $("error").classList.add("hidden");
+
+    $("opening").value = "";
+    $("closing").value = "";
+
+    $("pair").selectedIndex = 0;
+    $("timeframe").selectedIndex = 0;
+
+    alert("Tableau effacé. Nouvelle comparaison possible.");
+  });
+}
+
+// Styles PDF
 function addPrintStyles() {
   if (document.getElementById("printStyles")) return;
 
@@ -47,7 +98,7 @@ function addPrintStyles() {
       }
 
       button, input, select, #calculate, #printPDF,
-      #error {
+      #clearTable, #error {
         display: none !important;
       }
 
@@ -86,7 +137,7 @@ function addPrintStyles() {
   document.head.appendChild(style);
 }
 
-// Calculer un résultat
+// Calcul d'une paire
 $("calculate").addEventListener("click", () => {
   $("error").classList.add("hidden");
 
@@ -96,12 +147,27 @@ $("calculate").addEventListener("click", () => {
     const closing = $("closing").value;
     const timeframe = $("timeframe").value;
 
+    // Bloquer les TF différents
+    if (
+      selectedTimeframe !== null &&
+      timeframe !== selectedTimeframe
+    ) {
+      throw new Error(
+        `Comparaison refusée : le tableau utilise le TF ${selectedTimeframe}. Efface le tableau pour utiliser ${timeframe}.`
+      );
+    }
+
     const result = calculatePair(
       pair,
       opening,
       closing,
       timeframe
     );
+
+    // Premier TF enregistré
+    if (selectedTimeframe === null) {
+      selectedTimeframe = timeframe;
+    }
 
     results.push(result);
 
@@ -111,36 +177,19 @@ $("calculate").addEventListener("click", () => {
   } catch (error) {
     $("error").textContent = error.message;
     $("error").classList.remove("hidden");
-    $("result").classList.add("hidden");
   }
 });
 
-// Récupérer le nom de la tendance
+// Nom de la tendance
 function getTrendName(r) {
-  if (r.classification) return r.classification;
-
-  if (r.winner?.classification) {
-    return r.winner.classification;
+  if (Array.isArray(r.classification)) {
+    return r.classification.join(" / ");
   }
 
-  if (Array.isArray(r.winners)) {
-    return r.winners
-      .map(w => w.classification)
-      .filter(Boolean)
-      .join(" / ");
-  }
-
-  if (Array.isArray(r.matches)) {
-    return r.matches
-      .map(w => w.classification)
-      .filter(Boolean)
-      .join(" / ");
-  }
-
-  return "Non déterminée";
+  return r.classification || "Non déterminée";
 }
 
-// Afficher le résultat individuel
+// Résultat individuel
 function displayResult(r) {
   $("result").classList.remove("hidden");
 
@@ -153,18 +202,24 @@ function displayResult(r) {
     <p><strong>Nature de la tendance :</strong>
       ${getTrendName(r)}
     </p>
-    <p><strong>Proximité :</strong>
+    <p><strong>Proximité FL :</strong>
+      ${Number(r.proximityFL).toFixed(2)} %
+    </p>
+    <p><strong>Proximité VL :</strong>
+      ${Number(r.proximityVL).toFixed(2)} %
+    </p>
+    <p><strong>Score global :</strong>
       ${Number(r.proximity).toFixed(2)} %
     </p>
   `;
 }
 
-// Afficher le classement
+// Classement général
 function displayRanking() {
   const sorted = sortResults(results);
 
   $("ranking").innerHTML = `
-    <h3>BBH FX - Classement</h3>
+    <h3>BBH FX - Classement (${selectedTimeframe})</h3>
     <table>
       <thead>
         <tr>
@@ -175,7 +230,9 @@ function displayRanking() {
           <th>F (%)</th>
           <th>VL</th>
           <th>Nature de la tendance</th>
-          <th>Proximité (%)</th>
+          <th>Proximité FL (%)</th>
+          <th>Proximité VL (%)</th>
+          <th>Score global (%)</th>
         </tr>
       </thead>
       <tbody>
@@ -188,6 +245,8 @@ function displayRanking() {
             <td>${Number(r.F).toFixed(2)}</td>
             <td>${Number(r.VL).toFixed(2)}</td>
             <td>${getTrendName(r)}</td>
+            <td>${Number(r.proximityFL).toFixed(2)}</td>
+            <td>${Number(r.proximityVL).toFixed(2)}</td>
             <td>${Number(r.proximity).toFixed(2)}</td>
           </tr>
         `).join("")}
@@ -198,4 +257,5 @@ function displayRanking() {
 
 // Initialisation
 createPrintButton();
+createClearButton();
 addPrintStyles();
