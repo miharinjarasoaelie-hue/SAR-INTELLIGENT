@@ -1,0 +1,10 @@
+{
+  "name": "BBH FX",
+  "short_name": "BBH FX",
+  "description": "Application d'analyse des fluctuations du marché Forex et de classement des devises.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#008000"
+}
