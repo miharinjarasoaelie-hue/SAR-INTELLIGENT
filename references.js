@@ -99,3 +99,90 @@ export const REFERENCES = {
     Mn:  { tendance: 77400000, tendanceFond: 58800000, renversement: 73100000 }
   }
 };
+
+// Références FL extraites du tableau Excel
+export const FL_REFERENCES = {
+  USD: {
+    M1:  { tendance: 0.02, tendanceFond: 0.05, renversement: 0 },
+    M5:  { tendance: 0.03, tendanceFond: 0.10, renversement: 0.02 },
+    M15: { tendance: 0.13, tendanceFond: 0.26, renversement: 0.02 },
+    M30: { tendance: 0.07, tendanceFond: 0.10, renversement: 0.02 },
+    H1:  { tendance: 0.19, tendanceFond: 0.51, renversement: 0.05 },
+    H4:  { tendance: 0.20, tendanceFond: 0.25, renversement: 0.14 },
+    D:   { tendance: 0.70, tendanceFond: 1.86, renversement: 0.09 },
+    W:   { tendance: 2.26, tendanceFond: 5.32, renversement: 0.70 },
+    Mn:  { tendance: 5.80, tendanceFond: 6.12, renversement: 1.52 }
+  },
+
+  EUR: {
+    M1:  { tendance: 0.02, tendanceFond: 0.05, renversement: 0 },
+    M5:  { tendance: 0.03, tendanceFond: 0.09, renversement: 0.02 },
+    M15: { tendance: 0.13, tendanceFond: 0.22, renversement: 0.02 },
+    M30: { tendance: 0.18, tendanceFond: 0.30, renversement: 0.09 },
+    H1:  { tendance: 0.19, tendanceFond: 0.46, renversement: 0.05 },
+    H4:  { tendance: 1.12, tendanceFond: 1.50, renversement: 0.22 },
+    D:   { tendance: 0.94, tendanceFond: 1.20, renversement: 0.20 },
+    W:   { tendance: 2.32, tendanceFond: 3.42, renversement: 0.90 },
+    Mn:  { tendance: 3.90, tendanceFond: 4.10, renversement: 0.60 }
+  },
+
+  GBP: {
+    M1:  { tendance: 0.03, tendanceFond: 0.05, renversement: 0 },
+    M5:  { tendance: 0.03, tendanceFond: 0.10, renversement: 0.02 },
+    M15: { tendance: 0.15, tendanceFond: 0.23, renversement: 0.02 },
+    M30: { tendance: 0.18, tendanceFond: 0.30, renversement: 0.09 },
+    H1:  { tendance: 0.20, tendanceFond: 0.41, renversement: 0.05 },
+    H4:  { tendance: 1.12, tendanceFond: 1.50, renversement: 0.22 },
+    D:   { tendance: 0.98, tendanceFond: 3.00, renversement: 0.22 },
+    W:   { tendance: 2.32, tendanceFond: 3.42, renversement: 0.90 },
+    Mn:  { tendance: 3.90, tendanceFond: 9.41, renversement: 1.20 }
+  },
+
+  CHF: {
+    M1:  { tendance: 0.03, tendanceFond: 0.05, renversement: 0 },
+    M5:  { tendance: 0.04, tendanceFond: 0.10, renversement: 0.02 },
+    M15: { tendance: 0.16, tendanceFond: 0.23, renversement: 0.02 },
+    M30: { tendance: 0.18, tendanceFond: 0.30, renversement: 0.09 },
+    H1:  { tendance: 0.21, tendanceFond: 0.41, renversement: 0.07 },
+    H4:  { tendance: 1.12, tendanceFond: 1.50, renversement: 0.22 },
+    D:   { tendance: 1.01, tendanceFond: 2.00, renversement: 0.30 },
+    W:   { tendance: 2.32, tendanceFond: 3.42, renversement: 0.90 },
+    Mn:  { tendance: 5.30, tendanceFond: 10.00, renversement: 1.24 }
+  },
+
+  CAD: {
+    M1:  { tendance: 0.03, tendanceFond: 0.05, renversement: 0 },
+    M5:  { tendance: 0.04, tendanceFond: 0.10, renversement: 0.02 },
+    M15: { tendance: 0.15, tendanceFond: 0.23, renversement: 0.02 },
+    M30: { tendance: 0.18, tendanceFond: 0.30, renversement: 0.09 },
+    H1:  { tendance: 0.20, tendanceFond: 0.41, renversement: 0.06 },
+    H4:  { tendance: 1.12, tendanceFond: 1.50, renversement: 0.22 },
+    D:   { tendance: 0.90, tendanceFond: 2.00, renversement: 0.35 },
+    W:   { tendance: 2.32, tendanceFond: 3.42, renversement: 0.90 },
+    Mn:  { tendance: 5.20, tendanceFond: 10.00, renversement: 1.51 }
+  },
+
+  AUD: {
+    M1:  { tendance: 0.03, tendanceFond: 0.05, renversement: 0 },
+    M5:  { tendance: 0.04, tendanceFond: 0.10, renversement: 0.02 },
+    M15: { tendance: 0.15, tendanceFond: 0.23, renversement: 0.02 },
+    M30: { tendance: 0.18, tendanceFond: 0.30, renversement: 0.09 },
+    H1:  { tendance: 0.20, tendanceFond: 0.41, renversement: 0.06 },
+    H4:  { tendance: 1.12, tendanceFond: 1.50, renversement: 0.22 },
+    D:   { tendance: 0.80, tendanceFond: 2.00, renversement: 0.31 },
+    W:   { tendance: 2.32, tendanceFond: 3.42, renversement: 0.90 },
+    Mn:  { tendance: 4.90, tendanceFond: 7.00, renversement: 1.20 }
+  },
+
+  NZD: {
+    M1:  { tendance: 0.03, tendanceFond: 0.05, renversement: 0 },
+    M5:  { tendance: 0.04, tendanceFond: 0.10, renversement: 0.02 },
+    M15: { tendance: 0.15, tendanceFond: 0.23, renversement: 0.02 },
+    M30: { tendance: 0.18, tendanceFond: 0.30, renversement: 0.09 },
+    H1:  { tendance: 0.20, tendanceFond: 0.41, renversement: 0.06 },
+    H4:  { tendance: 1.12, tendanceFond: 1.50, renversement: 0.22 },
+    D:   { tendance: 0.70, tendanceFond: 2.00, renversement: 0.31 },
+    W:   { tendance: 2.32, tendanceFond: 3.42, renversement: 0.90 },
+    Mn:  { tendance: 4.50, tendanceFond: 7.00, renversement: 1.30 }
+  }
+};
