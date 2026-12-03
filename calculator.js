@@ -1,5 +1,9 @@
 
-import { REFERENCES, TIMEFRAMES } from "./references.js";
+import {
+  REFERENCES,
+  FL_REFERENCES,
+  TIMEFRAMES
+} from "./references.js";
 
 const PAIRS = [
   "USDJPY",
@@ -11,12 +15,29 @@ const PAIRS = [
   "NZDJPY"
 ];
 
-// Conversion des saisies en nombres
 function toNumber(value) {
   return Number(String(value).replace(",", "."));
 }
 
-// Calcul et classification d'une paire
+// Proximité exprimée en pourcentage
+function calculateProximity(actual, reference) {
+  if (
+    !Number.isFinite(actual) ||
+    !Number.isFinite(reference) ||
+    reference <= 0
+  ) {
+    return null;
+  }
+
+  return Math.max(
+    0,
+    Math.min(
+      100,
+      (1 - Math.abs(actual - reference) / reference) * 100
+    )
+  );
+}
+
 export function calculatePair(pair, opening, closing, timeframe) {
   pair = pair.trim().toUpperCase();
 
@@ -35,10 +56,8 @@ export function calculatePair(pair, opening, closing, timeframe) {
     throw new Error("Timeframe invalide.");
   }
 
-  // Identification de la devise
   const currency = pair.replace("JPY", "");
 
-  // Calculs
   const VT = C - O;
   const F = (VT / O) * 100;
   const UT = TIMEFRAMES[timeframe].minutes;
@@ -49,47 +68,74 @@ export function calculatePair(pair, opening, closing, timeframe) {
 
   const VL = (VT * UT / F) * 100;
 
-  // Recherche des références Excel
-  const reference = REFERENCES[currency]?.[timeframe];
+  const referenceVL = REFERENCES[currency]?.[timeframe];
+  const referenceFL = FL_REFERENCES[currency]?.[timeframe];
 
-  if (!reference) {
-    throw new Error("Référence Excel introuvable.");
+  if (!referenceVL || !referenceFL) {
+    throw new Error("Références Excel introuvables.");
   }
 
-  const candidates = [
-    { name: "Tendance", value: reference.tendance },
-    { name: "Tendance de fond", value: reference.tendanceFond },
-    { name: "Renversement des prix", value: reference.renversement }
-  ].filter(item =>
-    Number.isFinite(item.value) && item.value > 0
-  );
+  const categories = [
+    {
+      name: "Tendance",
+      key: "tendance"
+    },
+    {
+      name: "Tendance de fond",
+      key: "tendanceFond"
+    },
+    {
+      name: "Renversement des prix",
+      key: "renversement"
+    }
+  ];
 
-  if (candidates.length === 0) {
-    throw new Error("Aucune référence VL disponible.");
+  const comparisons = categories.map(category => {
+    const refFL = referenceFL[category.key];
+    const refVL = referenceVL[category.key];
+
+    const proximityFL = calculateProximity(
+      Math.abs(F),
+      refFL
+    );
+
+    const proximityVL = calculateProximity(
+      VL,
+      refVL
+    );
+
+    if (proximityFL === null || proximityVL === null) {
+      return null;
+    }
+
+    const globalScore = (
+      proximityFL * 0.50 +
+      proximityVL * 0.50
+    );
+
+    return {
+      name: category.name,
+      referenceFL: refFL,
+      referenceVL: refVL,
+      proximityFL,
+      proximityVL,
+      globalScore
+    };
+  }).filter(Boolean);
+
+  if (comparisons.length === 0) {
+    throw new Error("Aucune référence FL et VL exploitable.");
   }
 
-  // Recherche de la référence la plus proche
-  const comparisons = candidates.map(item => ({
-    ...item,
-    difference: Math.abs(VL - item.value)
-  }));
-
-  const minimum = Math.min(
-    ...comparisons.map(item => item.difference)
+  const bestScore = Math.max(
+    ...comparisons.map(item => item.globalScore)
   );
 
-  // Gestion des égalités
   const winners = comparisons.filter(
-    item => Math.abs(item.difference - minimum) < 1e-9
+    item => Math.abs(item.globalScore - bestScore) < 1e-9
   );
 
   const selected = winners[0];
-
-  // Proximité numérique
-  const proximity = Math.max(
-    0,
-    Math.min(100, (1 - selected.difference / selected.value) * 100)
-  );
 
   return {
     pair,
@@ -101,10 +147,17 @@ export function calculatePair(pair, opening, closing, timeframe) {
     F,
     UT,
     VL,
+
     classification: winners.map(item => item.name),
-    referenceVL: selected.value,
-    difference: selected.difference,
-    proximity
+
+    proximityFL: selected.proximityFL,
+    proximityVL: selected.proximityVL,
+    proximity: selected.globalScore,
+
+    referenceFL: selected.referenceFL,
+    referenceVL: selected.referenceVL,
+
+    comparisons
   };
 }
 
